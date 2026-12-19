@@ -1,0 +1,2 @@
+$(function(){try{if(localStorage.getItem('theme')==='dark')$('body').addClass('dark')}catch(e){} $('#theme').on('click',function(){$('body').toggleClass('dark');try{localStorage.setItem('theme',$('body').hasClass('dark')?'dark':'light')}catch(e){}});$('.print').on('click',function(){window.print()});});
+$(function(){$('#registration').on('submit',function(e){if(!/^[0-9]{10}$/.test($('#phone').val().trim())){e.preventDefault();$('#feedback').text('Enter a valid 10-digit phone number.');$('#phone').focus();}}).on('reset',function(){$('#feedback').empty();});});

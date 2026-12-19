@@ -1,0 +1,13 @@
+<?php
+function e($s){return htmlspecialchars($s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');}
+function field($k){return isset($_POST[$k]) && is_string($_POST[$k]) ? trim($_POST[$k]) : '';}
+if($_SERVER['REQUEST_METHOD'] !== 'POST'){header('Location: index.php');exit;}
+$labels=['name'=>'Full name','email'=>'Email','phone'=>'Phone number','usn'=>'USN','college'=>'College','branch'=>'Branch','semester'=>'Semester','interests'=>'Interests'];
+$values=[];$errors=[];
+foreach($labels as $key=>$label){$values[$key]=field($key);if(($key!=='interests' && $values[$key]==='') || strlen($values[$key])>($key==='interests'?500:120)){$errors[]='Invalid '.$label;}}
+if(!filter_var($values['email'],FILTER_VALIDATE_EMAIL))$errors[]='Enter a valid email.';
+if(!preg_match('/^[0-9]{10}$/D',$values['phone']))$errors[]='Enter a 10-digit phone number.';
+if(!in_array($values['semester'],['1','2','3','4','5','6','7','8'],true))$errors[]='Select a valid semester.';
+if(field('consent')!=='yes')$errors[]='Confirmation is required.';
+if($errors)http_response_code(422);
+?><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CampusConnect | Student registration</title><link rel="stylesheet" href="style.css"></head><body><header><nav><strong>CampusConnect / Admissions</strong><a href="index.php">Registration</a><button type="button" id="theme" class="secondary">Toggle theme</button></nav></header><main><?php if($errors): ?><h1>Check your information</h1><div class="card error"><ul><?php foreach($errors as $error): ?><li><?=e($error)?></li><?php endforeach; ?></ul><a href="index.php">Return to registration</a></div><?php else: ?><span class="eyebrow">Submission successful</span><h1>Registration summary</h1><p>Your information has been received for this demonstration. No database record is created.</p><div class="card"><h2>Applicant details</h2><p>Reference: CC-<?=e(strtoupper(bin2hex(random_bytes(4))))?></p><dl><?php foreach($labels as $key=>$label): ?><dt><?=e($label)?></dt><dd><?=e($values[$key]!==''?$values[$key]:'Not provided')?></dd><?php endforeach; ?></dl></div><button class="print no-print">Print summary</button><a class="button secondary no-print" href="index.php">Register another student</a><?php endif; ?></main><footer>WT Assignment 02 · Avik Sanjay Ramesh</footer><script src="jquery.min.js"></script><script src="script.js"></script></body></html>
